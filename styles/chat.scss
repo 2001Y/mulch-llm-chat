@@ -261,6 +261,7 @@ header {
   overflow: visible;
   font-size: 0.8rem;
   margin: 0 auto;
+  z-index: 9999;
 
   &:first-of-type {
     transition: 0.5s transform;
@@ -1791,7 +1792,7 @@ textarea[data-fieldsizing="content"] {
 .chat-list-container {
   margin-top: $height_header;
   padding: $body-padding;
-  height: calc(100vh - $height_header - 200px);
+  height: calc(100vh - $height_header);
   overflow-y: auto;
 
   @media (min-width: 768px) {

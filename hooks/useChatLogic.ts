@@ -36,7 +36,7 @@ export function useChatLogic() {
   const params = useParams();
   const roomId = params?.id as string | undefined;
 
-  // 設定モーダルの状��管理を追加
+  // 設定モーダルの状����管理を追加
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleOpenModal = useCallback(() => setIsModalOpen(true), []);
   const handleCloseModal = useCallback(() => setIsModalOpen(false), []);
@@ -249,9 +249,12 @@ export function useChatLogic() {
     (userInput: any[], isPrimaryOnly: boolean) => {
       const specifiedModels = extractModelsFromInput(userInput);
 
-      // モデルの選択状態を確認
-      const selectedModels = models
-        ? models.filter((model) => model.selected).map((model) => model.name)
+      // モーカルストレージから直接最新のモデル状態を取得
+      const currentModels = storage.get("models");
+      const selectedModels = currentModels
+        ? currentModels
+            .filter((model: any) => model.selected)
+            .map((model: any) => model.name)
         : [];
 
       // 選択されたモデルが空の場合のフォールバック
@@ -268,7 +271,7 @@ export function useChatLogic() {
         ? specifiedModels
         : selectedModels;
     },
-    [extractModelsFromInput, models]
+    [extractModelsFromInput] // modelsへの依存を削除
   );
 
   // メッセージ作成のロジックを共通する関数
@@ -363,7 +366,7 @@ export function useChatLogic() {
     ]
   );
 
-  // チャットのレスポンスを取得する関数
+  // チャ���トのレスポンスを取得する関数
   const fetchChatResponse = useCallback(
     async (
       model: string,
@@ -593,18 +596,15 @@ export function useChatLogic() {
     setChatInput(newInput);
   }, []);
 
-  const handleModelSelect = useCallback(
-    (modelName: string) => {
-      const currentModels = models ?? [];
-      setModels(
-        currentModels.map((model) => ({
-          ...model,
-          selected: model.name === modelName ? !model.selected : model.selected,
-        }))
-      );
-    },
-    [models]
-  );
+  const handleModelSelect = useCallback((modelName: string) => {
+    const currentModels = storage.get("models") ?? [];
+    const newModels = currentModels.map((model: any) => ({
+      ...model,
+      selected: model.name === modelName ? !model.selected : model.selected,
+    }));
+    storage.set("models", newModels);
+    setModels(newModels);
+  }, []);
 
   const handlePrimaryModelSelect = useCallback(
     (modelName: string) => {

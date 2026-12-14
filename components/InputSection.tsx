@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, ChangeEvent } from "react";
 import { toast } from "sonner";
 import ModelSuggestions from "./ModelSuggestions";
-import useStorageState from "hooks/useLocalStorage";
+import useStorageState, { storage } from "hooks/useLocalStorage";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 
@@ -60,12 +60,13 @@ export default function InputSection({
   const handleModelSelect = (modelName: string) => {
     const wasFocused = document.activeElement === inputRef.current;
 
-    setModels(
-      (models ?? []).map((model) => ({
-        name: model.name,
-        selected: model.name === modelName ? !model.selected : model.selected,
-      }))
-    );
+    const newModels = (models ?? []).map((model) => ({
+      name: model.name,
+      selected: model.name === modelName ? !model.selected : model.selected,
+    }));
+
+    storage.set("models", newModels);
+    setModels(newModels);
 
     if (wasFocused) {
       setTimeout(() => inputRef.current?.focus(), 0);
